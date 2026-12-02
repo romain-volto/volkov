@@ -1,0 +1,310 @@
+/* VOLKOV — direction artistique « nuit polaire » : le langage des meilleures apps iPhone
+   (noir profond, San Francisco, listes groupées, grands titres) et une signature : l'aurore boréale.
+   Performances : animations limitées aux transformations et à l'opacité (carte graphique), aucune police à télécharger. */
+
+:root {
+  color-scheme: dark;
+  /* surfaces (couleurs système d'iOS en mode sombre) */
+  --noir: #000;
+  --cellule: #1c1c1e;
+  --cellule-2: #2c2c2e;
+  --cellule-3: #3a3a3c;
+  --separateur: rgba(84, 84, 88, 0.42);
+  --texte: #f5f5f7;
+  --texte-2: rgba(235, 235, 245, 0.62);
+  --texte-3: rgba(235, 235, 245, 0.32);
+  /* aurore boréale */
+  --menthe: #5cf2c4;
+  --glace: #59b8ff;
+  --violet: #9b7bff;
+  --rose: #ff7ac8;
+  --teinte: #7cc8ff;
+  --vert: #32d74b;
+  --ambre: #ffb340;
+  --rouge: #ff453a;
+  /* anneaux */
+  --anneau-sport-a: #ff4f7b; --anneau-sport-b: #ff9a5c;
+  --anneau-pas-a: #5cf2c4; --anneau-pas-b: #c4ff6b;
+  --anneau-sommeil-a: #59b8ff; --anneau-sommeil-b: #9b7bff;
+  /* typographie */
+  --police: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --ronde: ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --serif: 'New York', ui-serif, 'Iowan Old Style', Georgia, serif;
+  --rayon: 14px;
+  --bas: env(safe-area-inset-bottom, 0px);
+  --haut: env(safe-area-inset-top, 0px);
+  /* distance au bas de l'écran, et la place à laisser au contenu */
+  --pied: max(10px, calc(var(--bas) - 6px));
+  --reserve-bas: calc(var(--pied) + 12px);
+  --ressort: cubic-bezier(0.2, 0.9, 0.25, 1.05);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--noir); color: var(--texte); }
+body { font: 17px/1.42 var(--police); letter-spacing: -0.012em; overflow: hidden; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+button, input, textarea, select { font: inherit; color: inherit; letter-spacing: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+a { color: var(--teinte); text-decoration: none; }
+[hidden] { display: none !important; }
+svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+::selection { background: rgba(124, 200, 255, 0.35); }
+.chiffre { font-family: var(--ronde); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+
+/* retour tactile : tout ce qui se touche s'enfonce légèrement */
+button, .ligne.action, a.bouton { transition: transform 0.14s ease, opacity 0.14s ease, background-color 0.2s; }
+button:active:not(:disabled), a.bouton:active { transform: scale(0.965); }
+
+/* ======================================================================= structure */
+.app { height: 100%; display: flex; flex-direction: column; max-width: 720px; margin: 0 auto; position: relative;
+  transform-origin: 50% 0; transition: transform 0.45s var(--ressort), border-radius 0.45s; }
+/* une feuille s'ouvre : l'app recule, comme sur iPhone */
+body.feuille-ouverte .app { transform: translateY(calc(var(--haut) + 6px)) scale(0.93); border-radius: 16px; overflow: hidden; }
+.vues { flex: 1; min-height: 0; position: relative; }
+.vue { position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.vue-contenu { position: relative; isolation: isolate; padding: calc(var(--haut) + 10px) 16px calc(var(--reserve-bas) + 24px); }
+
+/* les blocs d'un écran arrivent l'un après l'autre */
+.vue-contenu.entree > * { animation: monte 0.55s var(--ressort) both; }
+.vue-contenu.entree > :nth-child(2) { animation-delay: 0.03s; }
+.vue-contenu.entree > :nth-child(3) { animation-delay: 0.07s; }
+.vue-contenu.entree > :nth-child(4) { animation-delay: 0.11s; }
+.vue-contenu.entree > :nth-child(5) { animation-delay: 0.15s; }
+.vue-contenu.entree > :nth-child(6) { animation-delay: 0.19s; }
+.vue-contenu.entree > :nth-child(n+7) { animation-delay: 0.23s; }
+@keyframes monte { from { opacity: 0; transform: translateY(14px); } }
+
+/* bord supérieur : sous l'heure, le contenu s'estompe dans un flou ; le grand titre s'y range en petit */
+.bord-haut { position: absolute; left: 0; right: 0; top: 0; z-index: 15; height: calc(var(--haut) + 50px); pointer-events: none;
+  display: flex; justify-content: center; padding-top: calc(var(--haut) + 12px); }
+.bord-haut::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity 0.25s;
+  background: linear-gradient(rgba(0, 0, 0, 0.94), rgba(0, 0, 0, 0.78) 55%, transparent);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+#titre-compact { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; opacity: 0; transform: translateY(8px); transition: opacity 0.22s, transform 0.35s var(--ressort); }
+body.defile .bord-haut::before, body.defile #titre-compact { opacity: 1; transform: none; }
+
+/* ======================================================================= grands titres et listes groupées (façon Réglages d'iOS) */
+.titre-vue { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 6px 4px 18px; }
+.titre-vue h1 { font: 700 34px/1.1 var(--police); letter-spacing: -0.025em; margin: 0; }
+.titre-vue .sous-titre { color: var(--texte-2); font-size: 15px; margin-top: 4px; }
+.titre-vue .surtitre { color: var(--texte-2); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.02em; margin-bottom: 2px; }
+.retour { display: inline-flex; align-items: center; gap: 2px; color: var(--teinte); font-size: 17px; margin: 0 0 6px -6px; padding: 4px 0; }
+.retour svg { width: 22px; height: 22px; }
+
+.section { margin-top: 28px; }
+.section-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 16px 7px; }
+.section-tete h2 { font-size: 13px; font-weight: 400; text-transform: uppercase; letter-spacing: 0.02em; color: var(--texte-2); margin: 0; }
+.section-tete a, .section-tete button { color: var(--teinte); font-size: 15px; }
+.section-pied { color: var(--texte-2); font-size: 13px; line-height: 1.38; margin: 7px 16px 0; }
+.section-pied a { color: var(--teinte); }
+
+.groupe { background: var(--cellule); border-radius: var(--rayon); overflow: hidden; }
+.ligne { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 11px 16px; width: 100%; text-align: left; position: relative; }
+.ligne + .ligne::before { content: ''; position: absolute; top: 0; right: 0; left: 16px; border-top: 0.5px solid var(--separateur); }
+.ligne.avec-icone + .ligne.avec-icone::before { left: 60px; }
+.ligne .texte { flex: 1; min-width: 0; }
+.ligne .sous { color: var(--texte-2); font-size: 14px; margin-top: 1px; }
+.ligne .valeur { color: var(--texte-2); text-align: right; flex: none; }
+.ligne > svg.chevron, .profil > svg.chevron, details.repli summary > svg.chevron { width: 16px; height: 16px; color: var(--texte-3); stroke-width: 2.4; }
+.ligne.action { color: var(--teinte); justify-content: center; }
+.ligne.action.gauche { justify-content: flex-start; }
+.ligne.action.danger, .danger { color: var(--rouge); }
+.ligne.action:active { background: var(--cellule-2); transform: none; }
+.icone-ligne { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; flex: none; color: #fff; }
+.icone-ligne svg { width: 18px; height: 18px; stroke-width: 2; }
+.ligne.empile { flex-direction: column; align-items: stretch; gap: 10px; }
+.vide { color: var(--texte-2); font-size: 15px; padding: 14px 16px; }
+
+/* ======================================================================= boutons et champs */
+.bouton { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 12px;
+  background: var(--cellule-2); color: var(--texte); font-size: 16px; font-weight: 590; }
+.bouton.primaire { background: #fff; color: #000; }
+.bouton.teinte { background: var(--teinte); color: #00131f; }
+.bouton.discret { background: none; color: var(--teinte); padding: 0 6px; }
+.bouton.discret.danger { color: var(--rouge); }
+.bouton.large { width: 100%; min-height: 50px; border-radius: 14px; font-size: 17px; }
+.bouton:disabled { opacity: 0.4; }
+.rangee { display: flex; gap: 10px; flex-wrap: wrap; }
+.rangee > .bouton { flex: 1; }
+.bouton-rond { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: var(--texte-2); background: var(--cellule); }
+.bouton-rond svg { width: 21px; height: 21px; }
+.bouton-rond.discret { background: none; }
+.bouton-rond[aria-pressed='true'] { background: rgba(124, 200, 255, 0.18); color: var(--teinte); }
+.champ { width: 100%; min-height: 50px; padding: 13px 16px; border: 0; border-radius: 14px; background: var(--cellule); outline: none; font-size: 17px; }
+.champ:focus { box-shadow: 0 0 0 2px rgba(124, 200, 255, 0.55); }
+.champ::placeholder, textarea::placeholder { color: var(--texte-3); }
+.saisie { flex: 1; min-width: 0; border: 0; background: none; outline: none; text-align: right; color: var(--texte-2); font-size: 17px; padding: 0; }
+.saisie.gauche { text-align: left; color: var(--texte); }
+.saisie:focus { color: var(--texte); }
+select.saisie { appearance: none; -webkit-appearance: none; cursor: pointer; }
+textarea.zone { width: 100%; min-height: 110px; border: 0; background: none; outline: none; resize: vertical; font-size: 16px; line-height: 1.45; }
+textarea.zone.code { font: 13px/1.55 ui-monospace, 'SF Mono', Menlo, monospace; min-height: 320px; letter-spacing: 0; }
+
+/* interrupteur iOS */
+.interrupteur { position: relative; width: 51px; height: 31px; flex: none; }
+.interrupteur input { position: absolute; inset: 0; opacity: 0; margin: 0; z-index: 1; cursor: pointer; }
+.interrupteur i { position: absolute; inset: 0; border-radius: 16px; background: var(--cellule-3); transition: background 0.25s; }
+.interrupteur i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); transition: transform 0.28s var(--ressort); }
+.interrupteur input:checked + i { background: var(--vert); }
+.interrupteur input:checked + i::after { transform: translateX(20px); }
+
+/* curseur (réglage 1 à 10) */
+.curseur { width: 100%; -webkit-appearance: none; appearance: none; height: 28px; background: none; margin: 0; }
+.curseur::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--a, var(--glace)) var(--p, 50%), var(--cellule-3) var(--p, 50%)); }
+.curseur::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -10px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); }
+.curseur::-moz-range-track { height: 6px; border-radius: 3px; background: var(--cellule-3); }
+.curseur::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--a, var(--glace)); }
+.curseur::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: #fff; }
+.reglette { display: grid; grid-template-columns: 74px 1fr 30px; align-items: center; gap: 12px; }
+.reglette b { font-weight: 500; font-size: 16px; }
+.reglette output { text-align: right; color: var(--texte-2); font-family: var(--ronde); font-variant-numeric: tabular-nums; }
+.reglette.vide-valeur output { color: var(--texte-3); }
+
+/* ======================================================================= COMPTA */
+.navigation-mois { display: inline-flex; align-items: center; gap: 2px; background: var(--cellule); border-radius: 18px; padding: 3px; }
+.navigation-mois button { width: 32px; height: 30px; border-radius: 15px; display: grid; place-items: center; color: var(--texte-2); }
+.navigation-mois button svg { width: 18px; height: 18px; stroke-width: 2.2; }
+.navigation-mois span { font-size: 14px; font-weight: 600; padding: 0 6px; min-width: 104px; text-align: center; }
+.heros { background: var(--cellule); border-radius: 22px; padding: 18px 18px 6px; overflow: hidden; position: relative; }
+.heros .lib { font-size: 13px; color: var(--texte-2); font-weight: 600; }
+.heros .montant { font: 700 44px/1.08 var(--ronde); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; margin-top: 4px; }
+.heros .montant small, .tuile .val small { font-size: 0.56em; font-weight: 600; color: var(--texte-2); letter-spacing: -0.01em; }
+.heros .lib { transition: color 0.2s; }
+.heros.parcours .lib { color: var(--teinte); }
+.heros.parcours .evolution { opacity: 0; }
+.heros .detail { color: var(--texte-2); font-size: 14px; margin-top: 6px; }
+.heros .detail b { color: var(--texte); font-weight: 600; }
+.evolution { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; padding: 3px 8px; border-radius: 10px; margin-left: 8px; vertical-align: 10px; transition: opacity 0.2s; }
+.evolution small { font-weight: 500; opacity: 0.75; margin-left: 2px; }
+.evolution.hausse { background: rgba(50, 215, 75, 0.15); color: var(--vert); }
+.evolution.baisse { background: rgba(255, 69, 58, 0.15); color: #ff6b62; }
+/* courbe des 12 mois : se parcourt au doigt (le montant du mois touché s'affiche en grand) */
+.courbe-zone { margin: 12px -18px 0; touch-action: pan-y; cursor: crosshair; -webkit-user-select: none; user-select: none; }
+.courbe { display: block; width: 100%; height: 104px; overflow: visible; }
+.courbe .trait { fill: none; stroke: url(#degrade-trait); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: trace 1.4s var(--ressort) 0.1s forwards; }
+.courbe .aire { fill: url(#degrade-aire); stroke: none; opacity: 0; animation: fondu 0.8s ease 0.6s forwards; }
+.courbe .point { fill: #fff; stroke: none; opacity: 0; animation: fondu 0.4s ease 1.2s forwards; }
+.courbe .repere { stroke: rgba(255, 255, 255, 0.4); stroke-width: 1; stroke-dasharray: 2 3; opacity: 0; transition: opacity 0.15s; }
+.parcours .courbe .repere { opacity: 1; }
+/* le mois en cours « respire » */
+.courbe .onde { fill: none; stroke: #9b7bff; stroke-width: 1.5; opacity: 0; transform-box: fill-box; transform-origin: center; animation: onde 2.6s ease-out 1.6s infinite; }
+.parcours .courbe .onde { visibility: hidden; }
+@keyframes onde { 0% { opacity: 0.85; transform: scale(1); } 100% { opacity: 0; transform: scale(3.4); } }
+.mois-courbe span { transition: color 0.15s; }
+.mois-courbe span.on { color: #fff; font-weight: 700; }
+.a-encaisser { color: var(--ambre) !important; font-weight: 600; }
+@keyframes trace { to { stroke-dashoffset: 0; } }
+@keyframes fondu { to { opacity: 1; } }
+.mois-courbe { display: grid; grid-template-columns: repeat(12, 1fr); font-size: 10px; color: var(--texte-3); text-align: center; text-transform: uppercase; padding: 2px 0 8px; }
+.tuiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.tuile { background: var(--cellule); border-radius: 18px; padding: 14px 16px; min-width: 0; }
+.tuile .lib { font-size: 13px; color: var(--texte-2); font-weight: 600; }
+.tuile .val { font: 600 24px/1.2 var(--ronde); font-variant-numeric: tabular-nums; margin-top: 4px; letter-spacing: -0.02em; }
+.tuile .sous { font-size: 13px; color: var(--texte-3); margin-top: 2px; }
+.tuile.alerte .val { color: var(--ambre); }
+.repartition { display: flex; height: 10px; border-radius: 5px; overflow: hidden; gap: 2px; margin: 4px 0 2px; }
+.repartition i { display: block; height: 100%; min-width: 3px; }
+.pastille-couleur { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.jauge .barre-progres i.chaud { background: linear-gradient(90deg, var(--ambre), var(--rouge)); }
+details.repli summary { list-style: none; cursor: pointer; }
+details.repli summary::-webkit-details-marker { display: none; }
+details.repli[open] summary svg.chevron { transform: rotate(90deg); }
+details.repli summary svg.chevron { transition: transform 0.2s; }
+
+/* ======================================================================= RÉGLAGES */
+.etat { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; color: var(--texte-2); }
+.etat::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--texte-3); }
+.etat.ok::before { background: var(--vert); }
+.etat.attention::before { background: var(--ambre); }
+
+/* ======================================================================= feuille modale (bas d'écran) */
+.voile { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, 0); transition: background 0.3s; }
+.voile.ouvert { background: rgba(0, 0, 0, calc(0.5 * var(--tire, 1))); }
+.feuille { width: 100%; max-width: 640px; max-height: calc(100% - var(--haut) - 20px); overflow-y: auto; background: #161618; border-radius: 26px 26px 0 0;
+  padding: 6px 16px calc(var(--bas) + 18px); transform: translateY(100%); transition: transform 0.42s var(--ressort);
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.5), inset 0 0.5px 0 rgba(255, 255, 255, 0.1); }
+.voile.ouvert .feuille { transform: none; }
+/* poignée et en-tête : on y attrape la feuille pour la faire glisser vers le bas */
+.poignee { width: 38px; height: 5px; border-radius: 3px; background: var(--cellule-3); margin: 0 auto; padding: 0; background-clip: content-box; box-sizing: content-box; border: 8px solid transparent; border-width: 6px 40px 10px; touch-action: none; cursor: grab; }
+.feuille-tete { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; touch-action: none; }
+.feuille-tete h2 { font-size: 20px; font-weight: 700; margin: 0; letter-spacing: -0.015em; }
+.feuille-corps { display: grid; gap: 14px; }
+
+/* ======================================================================= notification façon Dynamic Island
+   une capsule noire s'ouvre en haut de l'écran d'un coup de ressort, puis son contenu apparaît */
+.toast { position: fixed; left: 50%; top: calc(var(--haut) + 8px); z-index: 80; display: flex; align-items: center; gap: 10px;
+  max-width: calc(100vw - 32px); min-height: 44px; padding: 9px 18px 9px 12px; border-radius: 24px; background: #000; color: #fff;
+  font-size: 15px; font-weight: 500; line-height: 1.3; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), inset 0 0 0 0.5px rgba(255, 255, 255, 0.16);
+  transform: translate(-50%, -10px) scale(0.36, 0.7); opacity: 0; pointer-events: none;
+  transition: transform 0.55s cubic-bezier(0.18, 1.25, 0.32, 1), opacity 0.22s ease; }
+.toast.visible { transform: translate(-50%, 0) scale(1); opacity: 1; }
+.toast > * { opacity: 0; transition: opacity 0.18s ease; }
+.toast.visible > * { opacity: 1; transition-delay: 0.14s; }
+.toast > svg { width: 22px; height: 22px; flex: none; stroke-width: 2.4; }
+.toast[data-type='ok'] > svg { color: var(--vert); }
+.toast[data-type='souci'] > svg { color: var(--ambre); }
+.toast-point { width: 8px; height: 8px; margin: 0 2px 0 5px; border-radius: 50%; flex: none;
+  background: linear-gradient(135deg, var(--menthe), var(--violet)); box-shadow: 0 0 10px rgba(89, 184, 255, 0.8); }
+
+/* ======================================================================= transitions entre écrans
+   dans le sens du déplacement : les Réglages s'empilent par la droite et repartent par la droite */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.3s; animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1); }
+::view-transition-old(root) { animation-name: vt-sortie; }
+::view-transition-new(root) { animation-name: vt-entree; }
+html[data-sens='avant']::view-transition-old(root) { animation-name: vt-sortie-gauche; }
+html[data-sens='avant']::view-transition-new(root) { animation-name: vt-entree-droite; }
+html[data-sens='arriere']::view-transition-old(root) { animation-name: vt-sortie-droite; }
+html[data-sens='arriere']::view-transition-new(root) { animation-name: vt-entree-gauche; }
+@keyframes vt-sortie { to { opacity: 0; } }
+@keyframes vt-entree { from { opacity: 0; transform: translateY(6px); } }
+@keyframes vt-sortie-gauche { to { opacity: 0; transform: translateX(-32px); } }
+@keyframes vt-entree-droite { from { opacity: 0; transform: translateX(32px); } }
+@keyframes vt-sortie-droite { to { opacity: 0; transform: translateX(32px); } }
+@keyframes vt-entree-gauche { from { opacity: 0; transform: translateX(-32px); } }
+
+@media (min-width: 720px) {
+  .vue-contenu { padding-left: 24px; padding-right: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+/* Compta : le bouton des Réglages, en haut à droite ; « encaisser en un geste » dans la fiche d'un paiement */
+.barre-haut { display: flex; justify-content: flex-end; margin: -6px -6px 0; }
+.puces-choix { display: flex; flex-wrap: wrap; gap: 8px; }
+.puces-choix button { padding: 8px 14px; border-radius: 18px; background: var(--cellule-2); font-size: 15px; }
+
+/* bandeaux en tête de la Compta : sauvegarde à faire, déclaration URSSAF, fin d'engagement */
+.bandeau { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 12px; padding: 12px 14px; border-radius: 16px; text-align: left;
+  background: radial-gradient(90% 140% at 0% 0%, rgba(89, 184, 255, 0.14), transparent 60%), var(--cellule); }
+.bandeau.ambre { background: radial-gradient(90% 140% at 0% 0%, rgba(255, 179, 64, 0.16), transparent 60%), var(--cellule); }
+.bandeau-icone { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex: none; color: #fff; background: linear-gradient(135deg, #59b8ff, #9b7bff); }
+.bandeau.ambre .bandeau-icone { background: linear-gradient(135deg, #ffb340, #ff7a59); }
+.bandeau-icone svg { width: 19px; height: 19px; stroke-width: 2.1; }
+.bandeau-texte { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.bandeau-texte b { font-size: 15.5px; font-weight: 600; }
+.bandeau-texte small { color: var(--texte-2); font-size: 13px; line-height: 1.35; }
+.bandeau > svg.chevron { width: 16px; height: 16px; color: var(--texte-3); stroke-width: 2.4; }
+
+/* première ouverture : la compta est vide */
+.bienvenue { margin-top: 14px; padding: 18px 16px 16px; border-radius: 20px; background: radial-gradient(80% 120% at 50% 0%, rgba(92, 242, 196, 0.13), transparent 70%), var(--cellule); }
+.bienvenue b { font-size: 18px; }
+.bienvenue p { margin: 6px 0 14px; color: var(--texte-2); font-size: 14.5px; line-height: 1.42; }
+.bienvenue .bouton svg { width: 18px; height: 18px; }
+
+/* filet de sécurité (js/garde.js) : l'app n'a pas démarré */
+.secours { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  padding: 32px; background: var(--noir); text-align: center; }
+.secours b { font-size: 22px; }
+.secours p { margin: 0; max-width: 320px; color: var(--texte-2); font-size: 15px; }
+.secours button { margin-top: 10px; min-height: 50px; padding: 0 26px; border-radius: 14px; background: #fff; color: #000; font-weight: 600; font-size: 17px; }
+
+/* sélecteur de lieu en haut de la Compta (contrôle segmenté façon iOS) : tout l'écran suit le lieu choisi */
+.segments { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 2px; padding: 2px; border-radius: 10px; background: var(--cellule-2); }
+.segments button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 34px; padding: 0 4px; border-radius: 8px;
+  font-size: 13.5px; font-weight: 600; color: var(--texte-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.segments button.on { background: var(--cellule-3); color: var(--texte); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); }
+.segments button i { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.segments.lieux { margin: -6px 0 14px; }
+.heros[style*='--lieu'] .lib { color: var(--lieu); }
